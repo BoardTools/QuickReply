@@ -80,7 +80,7 @@ class plugins_helper
 	{
 		$template_variables = [];
 		if (
-			$this->phpbb_extension_manager->is_enabled('rxu/PostsMerging') &&
+			$this->phpbb_extension_manager->is_enabled('rxu/postsmerging') &&
 			$this->posts_merging_allowed($forum_id, $topic_id) &&
 			$this->user->data['is_registered'] &&
 			$this->config['merge_interval']
@@ -88,7 +88,7 @@ class plugins_helper
 		{
 			// Always show the checkbox if PostsMerging extension is installed and
 			// the user has the permission to use this option in current topic.
-			$this->user->add_lang_ext('rxu/PostsMerging', 'posts_merging');
+			$this->user->add_lang_ext('rxu/postsmerging', 'posts_merging');
 			$template_variables += ['POSTS_MERGING_OPTION' => true];
 		}
 
