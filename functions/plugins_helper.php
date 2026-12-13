@@ -17,9 +17,6 @@ class plugins_helper
 	/** @var \phpbb\config\config */
 	protected $config;
 
-	/** @var \phpbb\user */
-	protected $user;
-
 	/** @var \phpbb\extension\manager */
 	protected $phpbb_extension_manager;
 
@@ -28,74 +25,28 @@ class plugins_helper
 	 *
 	 * @param \phpbb\auth\auth         $auth
 	 * @param \phpbb\config\config     $config
-	 * @param \phpbb\user              $user
 	 * @param \phpbb\extension\manager $phpbb_extension_manager
 	 */
-	public function __construct(\phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\user $user, \phpbb\extension\manager $phpbb_extension_manager)
+	public function __construct(\phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\extension\manager $phpbb_extension_manager)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
-		$this->user = $user;
 		$this->phpbb_extension_manager = $phpbb_extension_manager;
-	}
-
-	/**
-	 * Returns whether posts merging is allowed in current topic.
-	 * Used only when PostsMerging extension is enabled.
-	 *
-	 * @param int $forum_id Current forum ID
-	 * @param int $topic_id Current topic ID
-	 * @return bool
-	 */
-	private function posts_merging_allowed($forum_id, $topic_id)
-	{
-		return $this->auth->acl_get('u_postsmerging') &&
-			$this->auth->acl_get('u_postsmerging_ignore') &&
-			$this->auth->acl_get('f_noapprove', $forum_id) &&
-			!$this->excluded_from_merge($forum_id, $topic_id);
-	}
-
-	/**
-	 * Returns whether the current topic is excluded from posts merging.
-	 * Used only when PostsMerging extension is enabled.
-	 *
-	 * @param int $forum_id Current forum ID
-	 * @param int $topic_id Current topic ID
-	 * @return bool
-	 */
-	private function excluded_from_merge($forum_id, $topic_id)
-	{
-		return (in_array($forum_id, explode(',', $this->config['merge_no_forums']))
-			|| in_array($topic_id, explode(',', $this->config['merge_no_topics'])));
 	}
 
 	/**
 	 * Returns template variables for supported extensions for quick reply.
 	 *
-	 * @param int $forum_id Current forum ID
-	 * @param int $topic_id Current topic ID
+	 * Posts Merging adds its own "do not merge" option to the quick reply form.
+	 *
 	 * @return array
 	 */
-	public function template_variables_for_extensions($forum_id, $topic_id)
+	public function template_variables_for_extensions()
 	{
-		$template_variables = [];
-		if (
-			$this->phpbb_extension_manager->is_enabled('rxu/postsmerging') &&
-			$this->posts_merging_allowed($forum_id, $topic_id) &&
-			$this->user->data['is_registered'] &&
-			$this->config['merge_interval']
-		)
-		{
-			// Always show the checkbox if PostsMerging extension is installed and
-			// the user has the permission to use this option in current topic.
-			$this->user->add_lang_ext('rxu/postsmerging', 'posts_merging');
-			$template_variables += ['POSTS_MERGING_OPTION' => true];
-		}
-
-		// ABBC3
-		$template_variables += ['S_ABBC3_QUICKREPLY' => $this->phpbb_extension_manager->is_enabled('vse/abbc3') && $this->config['abbc3_qr_bbcodes']];
-
-		return $template_variables;
+		return [
+			// ABBC3
+			'S_ABBC3_QUICKREPLY' => $this->phpbb_extension_manager->is_enabled('vse/abbc3') && $this->config['abbc3_qr_bbcodes'],
+		];
 	}
 
 	/**
