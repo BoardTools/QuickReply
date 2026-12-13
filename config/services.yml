@@ -109,7 +109,6 @@ services:
         arguments:
             - '@auth'
             - '@config'
-            - '@user'
             - '@ext.manager'
 
     boardtools.quickreply.notification.type.quicknick:
