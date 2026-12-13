@@ -1389,6 +1389,9 @@
 			$('input[name="post"]').removeAttr('data-clicked');
 			quickreply.$.textarea.val('').attr('style', qrDefaultStyle);
 
+			// The Posts Merging option applies to the submitted post only.
+			self.$.find('input[name="posts_merging_option"]').prop('checked', false);
+
 			if ($('#preview').is(':visible')) {
 				quickreply.preview.set(); // Hide preview.
 			}
